@@ -1,3 +1,5 @@
+import * as Crypto from 'expo-crypto';
+
 // api.js — le SEUL fichier qui parle au serveur. Les écrans appellent ces fonctions, jamais fetch directement :
 // changer de serveur (Amorce → Supabase → un autre) ne touche donc que ce fichier.
 //
@@ -9,7 +11,11 @@ const SUPABASE_URL = 'https://jeeirymjdxcuzjvzinmw.supabase.co';
 const CLE_API = process.env.EXPO_PUBLIC_CLE_API;
 // ⚠ Jamais la clé « secret » / « service_role » dans l'application : elle contourne toutes les règles d'accès.
 
-const ENTETES = { apikey: CLE_API, Authorization: `Bearer ${CLE_API}` };
+// Une clé « sb_publishable_… » s'envoie seule dans `apikey` ; l'ancienne clé « anon » (un long jeton qui commence par eyJ)
+// s'envoie aussi dans `Authorization`.
+const ENTETES = CLE_API && CLE_API.startsWith('eyJ')
+  ? { apikey: CLE_API, Authorization: `Bearer ${CLE_API}` }
+  : { apikey: CLE_API };
 
 // Supabase donne la date en AAAA-MM-JJ ; l'application attend JJ/MM/AAAA (le contrat de la séance 16).
 function formaterDate(iso) {
@@ -64,4 +70,30 @@ export async function lireCapture(id) {
   if (!reponse.ok) throw new Error(`Serveur : erreur ${reponse.status}`);
   const ligne = await reponse.json();
   return ligne && ligne.id ? traduire(ligne) : null;
+}
+
+// Envoie une capture : d'abord la photo (bucket « photos », nom choisi ICI : un UUID, jamais celui du téléphone),
+// ensuite la ligne dans la table. Si une étape échoue, une erreur est levée : l'écran garde ce que l'élève a saisi.
+export async function envoyerCapture({ titre, lieu, categorie, moment, lat, lng, photo }) {
+  verifierCle();
+  let image = null;
+  if (photo) {
+    const nom = `${Crypto.randomUUID()}.jpg`;
+    const fichier = await (await fetch(photo)).blob();
+    const envoi = await fetch(`${SUPABASE_URL}/storage/v1/object/photos/${nom}`, {
+      method: 'POST',
+      headers: { ...ENTETES, 'Content-Type': 'image/jpeg' },
+      body: fichier,
+    });
+    if (!envoi.ok) throw new Error(`Envoi de la photo : erreur ${envoi.status}`);
+    image = `${SUPABASE_URL}/storage/v1/object/public/photos/${nom}`;
+  }
+  const reponse = await fetch(`${SUPABASE_URL}/rest/v1/captures`, {
+    method: 'POST',
+    headers: { ...ENTETES, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    body: JSON.stringify({ titre, lieu, categorie, moment, image, lat, lng, auteur: 'rayan' }),
+  });
+  if (!reponse.ok) throw new Error(`Envoi de la capture : erreur ${reponse.status}`);
+  const [ligne] = await reponse.json();
+  return traduire(ligne);
 }

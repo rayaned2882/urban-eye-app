@@ -7,7 +7,7 @@ import { useReglages } from './reglages';
 const CHEMINS = {
   Onboarding: '/onboarding', Explorer: '/', Capture: '/camera', Classer: '/classer', Carte: '/carte',
   Profil: '/profil', Recherche: '/recherche', Notifications: '/notifications', Bravo: '/bravo',
-  Connexion: '/connexion', Planches: '/planches', Reglages: '/reglages',
+  Connexion: '/connexion', Planches: '/planches', Reglages: '/reglages', Envoyer: '/envoyer',
 };
 
 // Une adresse ne transporte que du texte : on ne garde que les valeurs simples (la fiche reçoit son id, pas la capture).

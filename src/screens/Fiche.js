@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { couleurs, categories, polices, ombre } from '../theme';
 import { Icone, Forme } from '../icons';
 import FondPhoto from '../components/Fond';
@@ -32,7 +32,9 @@ export default function Fiche({ aller, retour, params = {} }) {
   return (
     <View style={styles.ecran}>
       <FondPhoto cat={cap.cat} angle={137} style={styles.photo}>
-        <View style={{ position: 'absolute', left: 118, top: 103, opacity: 0.16 }}><Forme cat={cap.cat} taille={354} couleur={couleurs.blanc} trait="transparent" /></View>
+        {cap.image
+          ? <Image source={{ uri: cap.image }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          : <View style={{ position: 'absolute', left: 118, top: 103, opacity: 0.16 }}><Forme cat={cap.cat} taille={354} couleur={couleurs.blanc} trait="transparent" /></View>}
       </FondPhoto>
       <Pressable style={[styles.rond, { left: 24 }]} onPress={retour}><Icone nom="back" /></Pressable>
       <Pressable style={[styles.rond, { left: 325 }]} onPress={() => setFeuille('partager')}><Icone nom="more" /></Pressable>

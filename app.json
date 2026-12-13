@@ -1,7 +1,6 @@
 {
   "expo": {
-    
-    "name": "urban-eye-app",
+    "name": "Urban Eye",
     "slug": "urban-eye-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,10 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FF5A00",
+        "foregroundImage": "./assets/adaptive-icon.png"
       }
     },
     "web": {
@@ -25,7 +22,28 @@
     "plugins": [
       "expo-font",
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF6EA"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Urban Eye utilise l'appareil photo pour prendre tes captures."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Urban Eye utilise ta position pour placer ta capture sur la carte."
+        }
+      ]
     ]
   }
 }

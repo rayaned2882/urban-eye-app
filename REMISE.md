@@ -1,6 +1,6 @@
 # Remise Urban Eye
 
-Prénom : Rayan T.
+Prénom : Rayan Thamers.
 
 ## Backend
 Choisi : Supabase
@@ -9,7 +9,7 @@ Adresse d'une capture : https://jeeirymjdxcuzjvzinmw.supabase.co/rest/v1/rpc/cap
 (Supabase demande la clé sur chaque requête : ajouter `&apikey=<la clé de cle.txt>` à l'adresse, ou l'en-tête `apikey`. Un identifiant inconnu, par exemple `p_id=99999`, répond 404 en JSON.)
 
 ## Carte web
-Adresse : à compléter
+Adresse : [à compléter](https://gentle-stardust-480274.netlify.app/)
 
 ## Build
 Android (test interne Google Play) ou iPhone (TestFlight) : à compléter

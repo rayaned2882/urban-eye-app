@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Urban Eye — la carte</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { --fond: #FFF6EA; --trait: #16110E; --doux: #6E645B; --flamme: #FF5A00; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fond); color: var(--trait); }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 16px; border-bottom: 2px solid var(--trait); }
+    h1 { margin: 0; font-size: 22px; }
+    h1 span { color: var(--flamme); }
+    #compte { font-size: 14px; color: var(--doux); }
+    #legende { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .puce { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 10px; border: 2px solid var(--trait); border-radius: 999px; background: #fff; }
+    .puce i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--trait); display: inline-block; }
+    #carte { height: calc(100% - 64px); min-height: 320px; }
+    #message { padding: 16px; font-weight: 600; color: #D70022; }
+    .repere { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--trait); box-shadow: 2px 2px 0 var(--trait); }
+    .fiche { width: 200px; }
+    .fiche img { display: block; width: 200px; height: 140px; object-fit: cover; border: 2px solid var(--trait); border-radius: 10px; margin-bottom: 8px; background: #F0E8DB; }
+    .fiche strong { display: block; font-size: 15px; }
+    .fiche small { color: var(--doux); }
+    .etiquette { display: inline-block; margin-top: 6px; padding: 2px 10px; border: 2px solid var(--trait); border-radius: 999px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Urban <span>Eye</span> — la carte</h1>
+    <div id="compte">Chargement…</div>
+    <div id="legende"></div>
+  </header>
+  <div id="message" hidden></div>
+  <div id="carte"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- config.js n'est PAS dans le dépôt : il contient la clé publishable (voir config.example.js) -->
+  <script src="config.js"></script>
+  <script>
+    // Les mêmes couleurs que src/theme.js de l'application
+    const CATEGORIES = {
+      stickers:     { nom: 'Stickers',     couleur: '#FFD000' },
+      enseignes:    { nom: 'Enseignes',    couleur: '#FF1E1E' },
+      graff:        { nom: 'Graff',        couleur: '#FF3EA5' },
+      wtf:          { nom: 'WTF',          couleur: '#B8FF2C' },
+      signaletique: { nom: 'Signalétique', couleur: '#3DA5FF' },
+    };
+
+    const carte = L.map('carte').setView([50.85, 4.35], 12); // Bruxelles
+    // Fond de carte Esri « World Street Map » : sans clé, et il fonctionne aussi quand la page est ouverte depuis un fichier
+    // (le serveur d'OpenStreetMap bloque ce cas, et CARTO demande maintenant une clé).
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri &mdash; Source : Esri, HERE, Garmin, OpenStreetMap contributors',
+    }).addTo(carte);
+
+    // Légende
+    const legende = document.getElementById('legende');
+    for (const [cle, c] of Object.entries(CATEGORIES)) {
+      const puce = document.createElement('span');
+      puce.className = 'puce';
+      const rond = document.createElement('i');
+      rond.style.background = c.couleur;
+      puce.append(rond, c.nom);
+      legende.append(puce);
+    }
+
+    function afficherErreur(texte) {
+      const m = document.getElementById('message');
+      m.textContent = texte;
+      m.hidden = false;
+      document.getElementById('compte').textContent = '';
+    }
+
+    // Le contenu de chaque fenêtre est construit avec textContent : un titre saisi par un utilisateur ne peut pas injecter de HTML.
+    function contenuFiche(c) {
+      const boite = document.createElement('div');
+      boite.className = 'fiche';
+      if (c.image && /^https:\/\//.test(c.image)) {
+        const img = document.createElement('img');
+        img.src = c.image;
+        img.alt = c.titre;
+        boite.append(img);
+      }
+      const titre = document.createElement('strong');
+      titre.textContent = c.titre;
+      const lieu = document.createElement('small');
+      lieu.textContent = c.lieu + ' · ' + c.date;
+      const cat = document.createElement('span');
+      cat.className = 'etiquette';
+      const def = CATEGORIES[c.categorie] || { nom: c.categorie, couleur: '#ddd' };
+      cat.textContent = def.nom;
+      cat.style.background = def.couleur;
+      boite.append(titre, lieu, document.createElement('br'), cat);
+      return boite;
+    }
+
+    async function charger() {
+      if (typeof CONFIG === 'undefined' || !CONFIG.cle) {
+        afficherErreur('Configuration manquante : crée config.js (voir config.example.js).');
+        return;
+      }
+      try {
+        const reponse = await fetch(CONFIG.url + '/rest/v1/captures?select=*&lat=not.is.null&lng=not.is.null', {
+          headers: { apikey: CONFIG.cle },
+        });
+        if (!reponse.ok) throw new Error('erreur ' + reponse.status);
+        const captures = await reponse.json();
+        const bornes = [];
+        for (const c of captures) {
+          const def = CATEGORIES[c.categorie] || { couleur: '#ddd' };
+          const icone = L.divIcon({
+            className: '',
+            html: '<div class="repere" style="background:' + def.couleur + '"></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11],
+            popupAnchor: [0, -12],
+          });
+          L.marker([c.lat, c.lng], { icon: icone }).addTo(carte).bindPopup(contenuFiche(c));
+          bornes.push([c.lat, c.lng]);
+        }
+        if (bornes.length) carte.fitBounds(bornes, { padding: [40, 40], maxZoom: 15 });
+        document.getElementById('compte').textContent = captures.length + ' captures sur la carte';
+      } catch (e) {
+        afficherErreur('Impossible de charger les captures pour le moment. Réessaie dans un instant.');
+      }
+    }
+    charger();
+  </script>
+</body>
+</html>

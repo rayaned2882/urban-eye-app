@@ -3,12 +3,13 @@
 //
 // Backend : Supabase (API REST générée automatiquement à partir de la table `captures`).
 
-// À remplir avec TES valeurs (Supabase → Project Settings → API) :
+// L'adresse du projet est publique. La clé vient du fichier .env (jamais écrit dans le dépôt) :
+//   EXPO_PUBLIC_CLE_API=<clé « publishable » de Supabase → Project Settings → API>
 const SUPABASE_URL = 'https://jeeirymjdxcuzjvzinmw.supabase.co';
-const CLE_PUBLIABLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplZWlyeW1qZHhjdXpqdnppbm13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjE0MjEsImV4cCI6MjExMjczNzQyMX0.I3-HFsm8qsoMpcIzxZd2-UN9wFtXgVmzc_-thY6nKQc'; // « publishable » / « anon » : faite pour être publique.
+const CLE_API = process.env.EXPO_PUBLIC_CLE_API;
 // ⚠ Jamais la clé « secret » / « service_role » dans l'application : elle contourne toutes les règles d'accès.
 
-const ENTETES = { apikey: CLE_PUBLIABLE, Authorization: `Bearer ${CLE_PUBLIABLE}` };
+const ENTETES = { apikey: CLE_API, Authorization: `Bearer ${CLE_API}` };
 
 // Supabase donne la date en AAAA-MM-JJ ; l'application attend JJ/MM/AAAA (le contrat de la séance 16).
 function formaterDate(iso) {
@@ -28,26 +29,39 @@ function traduire(ligne) {
     lat: ligne.lat,
     lng: ligne.lng,
     auteur: ligne.auteur,
-        cat: ligne.categorie,
+    moment: ligne.moment, // mon champ personnel : matin, midi, soir ou nuit
+    // Les écrans de l'app (maquette Figma) lisent ces deux champs : on les comble ici, pas dans les écrans.
+    cat: ligne.categorie,
     sous: `${ligne.lieu} · ${formaterDate(ligne.date)}`,
   };
 }
 
-async function lire(chemin) {
-  const reponse = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, { headers: ENTETES });
-  if (!reponse.ok) throw new Error(`Serveur : erreur ${reponse.status}`);
-  return reponse.json(); // Supabase répond toujours un tableau, même pour une seule capture.
+function verifierCle() {
+  if (!CLE_API) throw new Error('Clé API absente : crée le fichier .env (voir .env.example) puis relance expo start -c');
 }
 
-// La liste (la plus récente d'abord), éventuellement réduite à une catégorie : /capture?categorie=graff
+async function lire(chemin) {
+  verifierCle();
+  const reponse = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, { headers: ENTETES });
+  if (!reponse.ok) throw new Error(`Serveur : erreur ${reponse.status}`);
+  return reponse.json();
+}
+
+// La liste, triée par catégorie (A → Z) puis les plus récentes d'abord (ma fiche personnelle),
+// éventuellement réduite à une catégorie : captures?categorie=eq.graff
 export async function listerCaptures(categorie) {
   const filtre = categorie ? `&categorie=eq.${encodeURIComponent(categorie)}` : '';
-  const lignes = await lire(`captures?select=*&order=date.desc,id.desc${filtre}`);
+  const lignes = await lire(`captures?select=*&order=categorie.asc,date.desc,id.desc${filtre}`);
   return lignes.map(traduire);
 }
 
-// Une capture, ou null si l'id n'existe pas (Supabase répond alors un tableau vide, pas une 404).
+// Une capture, ou null si l'id n'existe pas. Le serveur répond alors 404 en JSON
+// (fonction SQL « capture », voir supabase/fiche-perso.sql).
 export async function lireCapture(id) {
-  const lignes = await lire(`captures?select=*&id=eq.${encodeURIComponent(id)}`);
-  return lignes.length ? traduire(lignes[0]) : null;
+  verifierCle();
+  const reponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/capture?p_id=${encodeURIComponent(id)}`, { headers: ENTETES });
+  if (reponse.status === 404) return null;
+  if (!reponse.ok) throw new Error(`Serveur : erreur ${reponse.status}`);
+  const ligne = await reponse.json();
+  return ligne && ligne.id ? traduire(ligne) : null;
 }

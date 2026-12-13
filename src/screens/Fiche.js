@@ -41,7 +41,7 @@ export default function Fiche({ aller, retour, params = {} }) {
       <View style={styles.infos}>
         <View style={[styles.chip, { backgroundColor: c.couleur }]}><Forme cat={cap.cat} taille={18} /><Text style={styles.chipTexte}>{c.nom}</Text></View>
         <Text style={styles.titre}>{cap.titre}</Text>
-        <Text style={styles.mono}>{(cap.lieu || 'Saint-Gilles').toUpperCase()} · {Number(cap.lat ?? 50.8303).toFixed(4)}° N {Number(cap.lng ?? 4.346).toFixed(4)}° E{'\n'}{cap.date || '14/11/2026'} · PEELÉ PAR @{(cap.auteur || 'rayan').toUpperCase()}</Text>
+        <Text style={styles.mono}>{(cap.lieu || 'Saint-Gilles').toUpperCase()} · {Number(cap.lat ?? 50.8303).toFixed(4)}° N {Number(cap.lng ?? 4.346).toFixed(4)}° E{'\n'}{cap.date || '14/11/2026'} · PEELÉ PAR @{(cap.auteur || 'rayan').toUpperCase()}{cap.moment ? ` · ${cap.moment.toUpperCase()}` : ''}</Text>
       </View>
 
       <View style={styles.actions}>

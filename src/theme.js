@@ -25,14 +25,15 @@ export const couleurs = {
   bouton: 'rgba(22,17,14,0.6)',         // boutons ronds posés sur la caméra
 };
 
-// Les quatre catégories : une couleur, un nom, une forme
+// Les cinq catégories (les quatre d'Urban Eye + ma 5e) : une couleur, un nom, une forme
 export const categories = {
   stickers:  { nom: 'Stickers',  couleur: '#FFD000', forme: 'cercle' },
   enseignes: { nom: 'Enseignes', couleur: '#FF1E1E', forme: 'carre' },
   graff:     { nom: 'Graff',     couleur: '#FF3EA5', forme: 'etoile' },
   wtf:       { nom: 'WTF',       couleur: '#B8FF2C', forme: 'triangle' },
+  signaletique: { nom: 'Signalétique', couleur: '#3DA5FF', forme: 'octogone' }, // ma 5e catégorie (fiche personnelle)
 };
-export const ordreCategories = ['stickers', 'enseignes', 'graff', 'wtf'];
+export const ordreCategories = ['stickers', 'enseignes', 'graff', 'wtf', 'signaletique'];
 
 export const polices = {
   titre: 'Unbounded_700Bold',

@@ -1,16 +1,22 @@
 {
   "expo": {
     "name": "Urban Eye",
-    "slug": "urban-eye-app",
+    "slug": "urban-eye-prof",
+    "owner": "heff-3ti",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "urbaneye",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "be.heff.urbaneye.prof",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "be.heff.urbaneye.prof",
       "adaptiveIcon": {
         "backgroundColor": "#FF5A00",
         "foregroundImage": "./assets/adaptive-icon.png"
@@ -44,6 +50,11 @@
           "locationWhenInUsePermission": "Urban Eye utilise ta position pour placer ta capture sur la carte."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d8449b64-9f85-44d3-8fed-b8212c9921e0"
+      }
+    }
   }
 }

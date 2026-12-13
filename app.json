@@ -1,11 +1,13 @@
 {
   "expo": {
+    
     "name": "urban-eye-app",
     "slug": "urban-eye-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "urbaneye",
     "ios": {
       "supportsTablet": true
     },
@@ -19,6 +21,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-router",
+      "expo-status-bar"
+    ]
   }
 }
